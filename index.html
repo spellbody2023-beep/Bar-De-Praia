@@ -68,7 +68,7 @@ li:has(select) select{flex:1}
 <div class="wrap">
   <header><div class="title"><button type="button" class="back" id="back" aria-label="Voltar"></button><h1 id="title" tabindex="-1" style="outline:0"></h1></div><button type="button" class="btn" id="edit"></button></header>
   <main id="list"></main>
-  <div class="foot"><button type="button" class="btn send" id="send">Enviar no WhatsApp</button></div>
+  <div class="foot"><button type="button" class="btn send" id="send">Enviar no WhatsApp</button><button type="button" class="btn send" id="sendBiz">Enviar no WhatsApp Business</button></div>
   <p class="credit">Feito por <a href="https://instagram.com/o.brvnxo" target="_blank" rel="noopener" aria-label="@o.brvnxo no Instagram"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg>@o.brvnxo</a></p>
 </div>
 <div id="toast" role="status" hidden><span></span><button type="button">Desfazer</button></div>
@@ -126,6 +126,8 @@ const groupsOf = c => {
 // Quem conferiu vale para todas as páginas
 const checker = () => (data.find(d => d.by) || { by: '' }).by;
 const page = () => data[Number(location.hash.slice(2)) - 1];
+// Só o Android deixa o site escolher qual dos dois WhatsApp abrir
+const ANDROID = /Android/i.test(navigator.userAgent);
 const $ = id => document.getElementById(id);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
 const fix = v => Math.round(Math.max(0, Number(v) || 0) * 100) / 100;
@@ -146,6 +148,7 @@ function render() {
   $('title').textContent = c ? c.name : 'Contagem do Bar';
   $('back').hidden = $('edit').hidden = !c;
   $('send').hidden = !c || editing;
+  $('sendBiz').hidden = !c || editing || !ANDROID;
   if (!c) {
     $('list').replaceChildren(...data.map((d, k) => {
       const go = el('button', 'go'), box = el('div'), n = d.items.filter(used).length;
@@ -238,14 +241,19 @@ function message(c) {
     ...groupsOf(c).map(g => [g, c.items.filter(i => (i.g || '') === g)]).filter(([, l]) => l.length)
       .map(([g, l]) => (g ? '*' + g + '*\n' : '') + l.map(line).join('\n'))].filter(Boolean).join('\n\n');
 }
-$('send').onclick = () => {
+function leave(url) { location.href = url; }
+function send(app) {
   const text = message(page());
   if (!text) return toast('Conte algum item antes de enviar');
   const miss = page().items.filter(i => i.st && !i.ok).map(i => i.n);
   if (miss.length) return toast('Marque Ok ou Repor: ' + miss.join(', '));
   if (!plain(checker())) { toast('Preencha quem conferiu'); return $('by').focus(); }
-  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
-};
+  const q = encodeURIComponent(text);
+  if (ANDROID) leave('intent://send?text=' + q + '#Intent;scheme=whatsapp;package=' + app + ';end');
+  else window.open('https://wa.me/?text=' + q, '_blank', 'noopener');
+}
+$('send').onclick = () => send('com.whatsapp');
+$('sendBiz').onclick = () => send('com.whatsapp.w4b');
 $('back').onclick = () => { location.hash = ''; };
 addEventListener('hashchange', () => { editing = false; $('toast').hidden = true; render(); scrollTo(0, 0); $('title').focus(); });
 $('edit').onclick = () => { editing = !editing; render(); };
