@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#a5e3f5">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#04364a">
 <title>Contagem do Bar</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f8fafc;--card:#fff;--txt:#0f172a;--sub:#526077;--line:#dbe2ea;--soft:#eef2f6;--main:#0f766e;--on:#fff;--bad:#be123c;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#020617;--card:#0f172a;--txt:#f1f5f9;--sub:#a3b1c6;--line:#28364c;--soft:#1e293b;--main:#2dd4bf;--on:#042f2e;--bad:#fb7185;color-scheme:dark}}
+:root{--bg:#f0f9ff;--sky:linear-gradient(165deg,#a5e3f5 0%,#e3f7f7 38%,#fff1d6 70%,#ffd3b0 100%);--card:rgba(255,255,255,.88);--solid:#fff;--txt:#0f172a;--sub:#475569;--line:#cfdbe5;--soft:#e3ecf2;--main:#0f766e;--grad:linear-gradient(135deg,#0f766e,#0369a1);--on:#fff;--bad:#be123c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1230;--sky:linear-gradient(165deg,#04364a 0%,#0a1c3d 40%,#1c1444 72%,#43164a 100%);--card:rgba(10,18,42,.78);--solid:#0f172a;--txt:#f1f5f9;--sub:#b3c0d3;--line:#33456a;--soft:#24345a;--main:#2dd4bf;--grad:linear-gradient(135deg,#2dd4bf,#38bdf8);--on:#042f2e;--bad:#fda4af;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--sky)}
 .wrap{max-width:32rem;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom))}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
@@ -20,7 +22,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--main);outline-o
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 h1{font-size:22px;font-weight:800;margin:0;letter-spacing:-.02em}
 .btn{white-space:nowrap;min-height:44px;padding:8px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600}
-.btn.main{background:var(--main);border-color:var(--main);color:var(--on)}
+.btn.main{background:var(--grad);border-color:transparent;color:var(--on)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;margin-bottom:14px;overflow:hidden}
 .go{width:100%;min-height:76px;display:flex;align-items:center;gap:12px;padding:16px 18px;border:1px solid var(--line);border-radius:22px;background:var(--card);margin-bottom:12px;text-align:left}
 .go b{display:block;font-size:19px}
@@ -35,7 +37,7 @@ ul{list-style:none;margin:0;padding:4px 16px}
 li:first-child{border-top:0!important}
 li{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
 li .name{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:500}
-.step{width:46px;height:46px;flex:none;border:0;border-radius:14px;background:var(--main);color:var(--on);font-size:24px;font-weight:700;line-height:1}
+.step{width:46px;height:46px;flex:none;border:0;border-radius:14px;background:var(--grad);color:var(--on);font-size:24px;font-weight:700;line-height:1}
 .step.less{background:var(--soft);color:var(--txt)}
 .qty{width:60px;height:46px;flex:none;border:1px solid var(--line);border-radius:12px;background:transparent;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .edit{flex:1;min-width:0;height:46px;border:1px solid var(--line);border-radius:12px;background:transparent;padding:0 12px}
@@ -46,9 +48,9 @@ h2{font-size:13px;letter-spacing:.04em;color:var(--sub);margin:18px 4px 8px}
 .info input{height:46px;width:100%;border:1px solid var(--line);border-radius:12px;background:transparent;padding:0 12px;color:var(--txt);font-weight:500;font-size:16px}
 li .name small{display:block;color:var(--sub);font-size:13px;font-weight:400}
 .pick{min-width:64px;height:46px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:transparent;font-weight:600}
-.pick[aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--on)}
+.pick[aria-pressed=true]{background:var(--grad);border-color:transparent;color:var(--on)}
 .pick.need[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:var(--bg)}
-select{font:inherit;color:inherit;height:46px;width:74px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 6px}
+select{font:inherit;color:inherit;height:46px;width:74px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--solid);padding:0 6px}
 li:has(select){flex-wrap:wrap}
 li:has(select) .edit{flex:1 0 100%}
 li:has(select) select{flex:1}
@@ -66,7 +68,7 @@ li:has(select) select{flex:1}
 <div class="wrap">
   <header><div class="title"><button type="button" class="back" id="back" aria-label="Voltar"></button><h1 id="title" tabindex="-1" style="outline:0"></h1></div><button type="button" class="btn" id="edit"></button></header>
   <main id="list"></main>
-  <div class="foot"><button type="button" class="btn send" id="send">Enviar no WhatsApp</button><button type="button" class="btn" id="zero">Limpar contagem</button></div>
+  <div class="foot"><button type="button" class="btn send" id="send">Enviar no WhatsApp</button></div>
   <p class="credit">Feito por <a href="https://instagram.com/o.brvnxo" target="_blank" rel="noopener" aria-label="@o.brvnxo no Instagram"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg>@o.brvnxo</a></p>
 </div>
 <div id="toast" role="status" hidden><span></span><button type="button">Desfazer</button></div>
@@ -143,7 +145,7 @@ function render() {
   const c = page();
   $('title').textContent = c ? c.name : 'Contagem do Bar';
   $('back').hidden = $('edit').hidden = !c;
-  $('zero').hidden = $('send').hidden = !c || editing;
+  $('send').hidden = !c || editing;
   if (!c) {
     $('list').replaceChildren(...data.map((d, k) => {
       const go = el('button', 'go'), box = el('div'), n = d.items.filter(used).length;
@@ -252,7 +254,6 @@ function clearPage() {
   change('Contagem limpa', () => { page().items.forEach(i => { i.q = 0; if (i.st) i.ok = ''; }); editing = false; });
   scrollTo(0, 0);
 }
-$('zero').onclick = clearPage;
 $('toast').lastElementChild.onclick = () => { if (undo) undo(); undo = null; $('toast').hidden = true; };
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
