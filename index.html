@@ -247,6 +247,9 @@ $('zero').onclick = () => change('Página zerada', () => page().items.forEach(i 
 $('toast').lastElementChild.onclick = () => { if (undo) undo(); undo = null; $('toast').hidden = true; };
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Apaga do celular a cópia do endereço antigo (não mexe na contagem)
+if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().then(l => l.filter(r => new URL(r.scope).pathname === '/Dindin/bar/').forEach(r => r.unregister())).catch(() => {});
+if ('caches' in window) caches.delete('contagem-bar-v1').catch(() => {});
 </script>
 </body>
 </html>
