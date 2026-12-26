@@ -52,6 +52,7 @@ select{font:inherit;color:inherit;height:46px;width:74px;flex:none;border:1px so
 li:has(select){flex-wrap:wrap}
 li:has(select) .edit{flex:1 0 100%}
 li:has(select) select{flex:1}
+.wide{width:100%;margin-bottom:14px}
 .foot{display:flex;flex-direction:column;align-items:center;gap:12px;margin:20px 0}
 .send{width:100%;min-height:54px;background:#15803d;border-color:#15803d;color:#fff;font-size:17px}
 .credit{display:flex;justify-content:center;gap:6px;font-size:12px;color:var(--sub)}
@@ -65,7 +66,7 @@ li:has(select) select{flex:1}
 <div class="wrap">
   <header><div class="title"><button type="button" class="back" id="back" aria-label="Voltar"></button><h1 id="title" tabindex="-1" style="outline:0"></h1></div><button type="button" class="btn" id="edit"></button></header>
   <main id="list"></main>
-  <div class="foot"><button type="button" class="btn send" id="send">Enviar no WhatsApp</button><button type="button" class="btn" id="zero"></button></div>
+  <div class="foot"><button type="button" class="btn send" id="send">Enviar no WhatsApp</button><button type="button" class="btn" id="zero">Limpar contagem</button></div>
   <p class="credit">Feito por <a href="https://instagram.com/o.brvnxo" target="_blank" rel="noopener" aria-label="@o.brvnxo no Instagram"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg>@o.brvnxo</a></p>
 </div>
 <div id="toast" role="status" hidden><span></span><button type="button">Desfazer</button></div>
@@ -154,8 +155,11 @@ function render() {
   }
   $('edit').textContent = editing ? 'Concluir' : 'Editar';
   $('edit').classList.toggle('main', editing);
-  $('zero').textContent = 'Zerar ' + c.name.toLowerCase();
   const out = [], sheet = SHEET[c.name];
+  if (editing) {
+    const clean = el('button', 'btn del wide', 'Limpar contagem');
+    clean.onclick = clearPage; out.push(clean);
+  }
   if (!editing) {
     const info = el('section', 'card info');
     [['by', 'Conferido por', checker()], ['place', 'Local', c.place === undefined ? sheet.place : c.place]].forEach(([key, label, val]) => {
@@ -243,7 +247,12 @@ $('send').onclick = () => {
 $('back').onclick = () => { location.hash = ''; };
 addEventListener('hashchange', () => { editing = false; $('toast').hidden = true; render(); scrollTo(0, 0); $('title').focus(); });
 $('edit').onclick = () => { editing = !editing; render(); };
-$('zero').onclick = () => change('Página zerada', () => page().items.forEach(i => { i.q = 0; if (i.st) i.ok = ''; }));
+// Volta para a contagem depois de limpar, para a pessoa ver que zerou
+function clearPage() {
+  change('Contagem limpa', () => { page().items.forEach(i => { i.q = 0; if (i.st) i.ok = ''; }); editing = false; });
+  scrollTo(0, 0);
+}
+$('zero').onclick = clearPage;
 $('toast').lastElementChild.onclick = () => { if (undo) undo(); undo = null; $('toast').hidden = true; };
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
