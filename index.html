@@ -54,6 +54,7 @@ select{font:inherit;color:inherit;height:46px;width:74px;flex:none;border:1px so
 li:has(select){flex-wrap:wrap}
 li:has(select) .edit{flex:1 0 100%}
 li:has(select) select{flex:1}
+.empty{text-align:center;color:var(--sub);margin:28px 8px}
 .wide{width:100%;margin-bottom:14px}
 .foot{display:flex;flex-direction:column;align-items:center;gap:12px;margin:20px 0}
 .send{width:100%;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;white-space:normal;border:0;background:linear-gradient(135deg,#17853f,#0a5c36);color:#fff;font-size:17px}
@@ -94,7 +95,8 @@ const SHEET = {
     'PREMIUM': ['Choconut', 'Paletito', 'Snack'],
     'REAL': ['Leitinho c/Cookies', 'Frutas vermelhas', 'Bombom italiano', 'Bombom'],
     'INFANTIL': ['Monster', 'Moranguito']
-  } }
+  } },
+  'Freezer BP1': { title: 'Contagem Freezer BP1', place: 'Bar de Praia DIA', groups: {} }
 };
 const UNITS = ['un', 'kg', 'g', 'pct', 'pacote'], STEP = { kg: 0.5, g: 100 };
 const amount = i => show(i.q) + ({ kg: 'kg', g: 'g', un: ' un.', pct: ' pct', pacote: i.q > 1 ? ' pacotes' : ' pacote' }[i.u] || '');
@@ -103,12 +105,13 @@ const base = () => [
   cat('Frutas', []),
   cat('Cervejas', ['Cerveja lata', 'Cerveja long neck', 'Cerveja 600 ml']),
   cat('Bebidas', ['Água sem gás', 'Água com gás', 'Coca-Cola', 'Coca Zero', 'Guaraná', 'Guaraná Zero', 'Mate normal', 'Mate limão', 'Mate pêssego']),
-  cat('Picolés', [])
+  cat('Picolés', []),
+  cat('Freezer BP1', [])
 ];
 let data = base(), editing = false, undo = null, timer;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s) && s.every(c => c.name && Array.isArray(c.items))) data = s; } catch (e) {}
-// Quem já usava a primeira versão ganha a página nova sem perder a contagem
-if (!data.some(c => c.name === 'Picolés')) data.push(base()[3]);
+// Quem já usava uma versão anterior ganha as páginas novas sem perder a contagem
+base().forEach(b => { if (!data.some(c => c.name === b.name)) data.push(b); });
 data.forEach(c => {
   const sheet = SHEET[c.name];
   if (!sheet || !Object.keys(sheet.groups).length || c.items.some(i => i.g)) return;
@@ -190,6 +193,7 @@ function render() {
     if (g) out.push(el('h2', '', g));
     card.append(ul); out.push(card);
   });
+  if (!editing && !c.items.length) out.push(el('p', 'empty', 'Nenhum item ainda. Toque em Editar para adicionar.'));
   $('list').replaceChildren(...out);
 }
 function row(c, it, k) {
