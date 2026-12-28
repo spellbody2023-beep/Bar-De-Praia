@@ -96,7 +96,8 @@ const SHEET = {
     'REAL': ['Leitinho c/Cookies', 'Frutas vermelhas', 'Bombom italiano', 'Bombom'],
     'INFANTIL': ['Monster', 'Moranguito']
   } },
-  'Freezer BP1': { title: 'Contagem Freezer BP1', place: 'Bar de Praia DIA', groups: {} }
+  'Freezer BP1': { title: 'Contagem Freezer BP1', place: 'Bar de Praia DIA', groups: {} },
+  'Freezer Cervejas': { title: 'Contagem Freezer Cervejas', place: 'Bar de Praia DIA', groups: {} }
 };
 const UNITS = ['un', 'kg', 'g', 'pct', 'pacote'], STEP = { kg: 0.5, g: 100 };
 const amount = i => show(i.q) + ({ kg: 'kg', g: 'g', un: ' un.', pct: ' pct', pacote: i.q > 1 ? ' pacotes' : ' pacote' }[i.u] || '');
@@ -106,7 +107,8 @@ const base = () => [
   cat('Cervejas', ['Cerveja lata', 'Cerveja long neck', 'Cerveja 600 ml']),
   cat('Bebidas', ['Água sem gás', 'Água com gás', 'Coca-Cola', 'Coca Zero', 'Guaraná', 'Guaraná Zero', 'Mate normal', 'Mate limão', 'Mate pêssego']),
   cat('Picolés', []),
-  cat('Freezer BP1', [])
+  cat('Freezer BP1', []),
+  cat('Freezer Cervejas', [])
 ];
 let data = base(), editing = false, undo = null, timer;
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s) && s.every(c => c.name && Array.isArray(c.items))) data = s; } catch (e) {}
